@@ -1,230 +1,65 @@
-# Signed Multiplier Visualizer
+# AI-Powered Signed Multiplier Visualizer
 
-An interactive educational web application demonstrating how signed binary multiplication works at the hardware level and powers AI computations.
-
-## Overview
-
-This project visualizes two signed multiplication algorithms:
-- **Two's Complement Multiplication** (Standard)
-- **Booth's Algorithm** (Optimized)
-
-It also demonstrates how these operations power neural network computations through MAC (Multiply-Accumulate) operations.
+An educational full-stack project that demonstrates signed binary multiplication with rich, step-by-step visualization and AI-style explanations.
 
 ## Features
-
-✨ **Interactive Simulator**
-- Step-by-step visualization of multiplication algorithms
-- Support for 8-bit and 16-bit signed integers
-- Toggle between standard and Booth's algorithms
-- Real-time binary representations
-
-🧠 **AI Demo**
-- Dot product calculator simulating neural network operations
-- Visualize MAC operations
-- See how signed multiplication powers AI inference
-
-💡 **Educational Explanations**
-- Context-aware explanations for each operation
-- Mock AI-style responses (easily replaceable with real LLM)
-- Learn computer architecture concepts interactively
-
-## Tech Stack
-
-**Frontend:**
-- React 19
-- Tailwind CSS
-- Shadcn UI Components
-- Lucide Icons
-
-**Backend:**
-- Python FastAPI
-- Custom multiplier algorithms
-- Mock AI explainer (LLM-ready)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ and Yarn
-- Python 3.9+
-- MongoDB (local or cloud)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd signed-multiplier-app
-   ```
-
-2. **Backend Setup**
-   ```bash
-   cd backend
-   cp .env.example .env
-   # Edit .env with your configuration
-   pip install -r requirements.txt
-   ```
-
-3. **Frontend Setup**
-   ```bash
-   cd frontend
-   cp .env.example .env
-   # Edit .env with your backend URL
-   yarn install
-   ```
-
-### Running the Application
-
-**Backend (Development):**
-```bash
-cd backend
-uvicorn server:app --reload --host 0.0.0.0 --port 8001
-```
-
-**Frontend (Development):**
-```bash
-cd frontend
-yarn start
-```
-
-The app will be available at `http://localhost:3000`
+- Signed multiplication using Two's Complement and Booth's algorithm
+- Detailed step visualization with minimal animations
+- Mock AI explanation generator per step (no API keys required)
+- React + Tailwind UI with clean panels and summary
+- Simple Flask backend with JSON APIs
 
 ## Project Structure
-
 ```
-/
-├── backend/
-│   ├── server.py              # FastAPI application
-│   ├── utils/
-│   │   ├── multiplier.py      # Multiplication algorithms
-│   │   └── ai_explainer.py    # Mock AI explanations
-│   ├── requirements.txt
-│   └── .env.example
-│
-├── frontend/
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── Home.jsx
-│   │   │   ├── Simulator.jsx
-│   │   │   ├── AIDemo.jsx
-│   │   │   └── About.jsx
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   └── ui/             # Shadcn components
-│   │   ├── App.js
-│   │   └── App.css
-│   ├── package.json
-│   └── .env.example
-│
-└── README.md
+/backend           # Flask server
+  server.py       # Flask app with /api endpoints
+  utils/          # Algorithms and explainer
+  requirements.txt
+  .env.example
+/frontend          # React + Tailwind app (CRACO)
+  src/
+    App.js        # Main UI and integration
+    index.js
+    index.css
+  package.json
+  tailwind.config.js
+  postcss.config.js
+  .env.example
 ```
 
-## API Endpoints
+## Run Locally
 
-### POST `/api/multiply`
-Perform signed multiplication with step-by-step visualization.
-
-**Request:**
-```json
-{
-  "num1": -6,
-  "num2": 5,
-  "algorithm": "standard",
-  "bits": 8
-}
+### Backend
+```bash
+cd backend
+cp .env.example .env
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python server.py
+# Serves at http://127.0.0.1:5000
 ```
 
-**Response:**
-```json
-{
-  "result_decimal": -30,
-  "result_binary": "11100010",
-  "steps": [...],
-  "algorithm": "standard"
-}
+### Frontend
+```bash
+cd frontend
+cp .env.example .env
+YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
+yarn start
+# Opens http://localhost:3000
 ```
 
-### POST `/api/ai-dot-product`
-Calculate dot product using signed multiplication.
+## API
+- POST `/api/multiply`
+  - body: `{ num1, num2, algorithm: "standard"|"booths", bits }`
+  - returns: steps, result_decimal, result_binary, metadata
+- POST `/api/explain`
+  - body: `{ operation_type: "step"|"multiply"|"algorithm", data: {...} }`
+  - returns: `{ explanation }`
 
-**Request:**
-```json
-{
-  "weights": [3, -2, 5],
-  "inputs": [4, 1, -3],
-  "bits": 8
-}
-```
+## Replacing Mock AI with Gemini (later)
+- Add `GOOGLE_API_KEY` to backend `.env`
+- In `backend/utils/ai_explainer.py`, replace `generate_explanation` with a Gemini call (see commented guidance inside the file)
 
-**Response:**
-```json
-{
-  "dot_product": -5,
-  "products": [...],
-  "steps": [...]
-}
-```
-
-### POST `/api/explain`
-Generate educational explanation for an operation.
-
-**Request:**
-```json
-{
-  "operation_type": "multiply",
-  "data": {
-    "num1": -6,
-    "num2": 5,
-    "result": -30,
-    "algorithm": "standard"
-  }
-}
-```
-
-## Extending with Real LLM
-
-The project is designed for easy LLM integration. To replace mock explanations:
-
-1. **Choose your provider** (OpenAI, Gemini, Claude)
-
-2. **Add API key to `.env`:**
-   ```bash
-   OPENAI_API_KEY=your_key_here
-   ```
-
-3. **Update `utils/ai_explainer.py`:**
-   ```python
-   # Uncomment the integration code at the bottom of the file
-   # Replace generate_explanation() calls with generate_explanation_llm()
-   ```
-
-See comments in `ai_explainer.py` for detailed instructions.
-
-## Educational Use Cases
-
-- **Computer Architecture Courses:** Visualize binary multiplication
-- **AI/ML Education:** Understand neural network operations
-- **Digital Logic Design:** See algorithms in action
-- **Self-Learning:** Interactive exploration of low-level concepts
-
-## Contributing
-
-Contributions are welcome! Areas for improvement:
-- Additional multiplication algorithms (Wallace tree, Dadda)
-- Hardware circuit visualization
-- Performance benchmarking
-- More AI operation demos (convolution, etc.)
-
-## License
-
-MIT License - feel free to use for educational purposes
-
-## Acknowledgments
-
-- Andrew Donald Booth for Booth's Algorithm (1950)
-- The computer architecture community
-- Modern AI frameworks that make learning accessible
-
----
-
-Built with ❤️ for educational purposes
+## Notes
+- Frontend expects backend at `http://127.0.0.1:5000` by default; override with `REACT_APP_API_BASE`.
+- Input range is validated for the chosen bit-width.
